@@ -1,14 +1,16 @@
+import { selectIsAuthenticated } from '../store/authSlice';
 import { useAppSelector } from '../store/hooks';
 import { selectExperienceItems } from '../store/portfolioSlice';
 import { Card, DetailList, SectionHeader, TagList } from './ui';
 
 export function Experience() {
   const experienceItems = useAppSelector(selectExperienceItems);
+  const isAuthenticated = useAppSelector(selectIsAuthenticated);
 
   return (
     <section className="reveal" id="experience">
       <SectionHeader
-        eyebrow="05 / Journey"
+        eyebrow={isAuthenticated ? '05 / Journey' : '04 / Journey'}
         title="Experience & education."
       />
       <Card className="timeline">

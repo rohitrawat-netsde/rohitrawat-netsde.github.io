@@ -1,3 +1,4 @@
+import { selectIsAuthenticated } from '../store/authSlice';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
 import { selectPaused, toggleEffects } from '../store/uiSlice';
 import { Button } from './ui';
@@ -7,6 +8,7 @@ const NAV_ARROWS = Array.from({ length: 14 }, (_, i) => i);
 export function Navbar() {
   const dispatch = useAppDispatch();
   const paused = useAppSelector(selectPaused);
+  const isAuthenticated = useAppSelector(selectIsAuthenticated);
 
   return (
     <nav>
@@ -46,7 +48,7 @@ export function Navbar() {
         <a href="#about">About</a>
         <a href="#skills">Skills</a>
         <a href="#projects">Projects</a>
-        <a href="#blogs">Blogs</a>
+        {isAuthenticated ? <a href="#blogs">Blogs</a> : null}
         <a href="#contact">Contact</a>
         <Button
           id="toggle"

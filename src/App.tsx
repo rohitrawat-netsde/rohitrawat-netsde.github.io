@@ -118,6 +118,15 @@ export function App() {
       },
     );
 
+    return () => {
+      unsubProjects();
+      unsubResumeMeta();
+    };
+  }, [dispatch]);
+
+  useEffect(() => {
+    if (!isRealtimeDbConfigured || !isAuthenticated) return;
+
     const unsubBlogs = subscribeBlogs(
       (blogs) => {
         dispatch(setBlogsFromRtdb(blogs));
@@ -128,11 +137,9 @@ export function App() {
     );
 
     return () => {
-      unsubProjects();
-      unsubResumeMeta();
       unsubBlogs();
     };
-  }, [dispatch]);
+  }, [dispatch, isAuthenticated]);
 
   useEffect(() => {
     if (!isRealtimeDbConfigured || !isAuthenticated || !adminView) return;
@@ -240,29 +247,37 @@ export function App() {
           <AdminLoginPage onBackToPortfolio={navigateToPortfolio} />
         )
       ) : route.kind === 'course' ? (
-        <>
-          <CourseTopicsPage
-            slug={route.slug}
-            onBackToPortfolio={navigateToPortfolio}
-            onOpenCourse={navigateToCourse}
-            onOpenBlog={navigateToBlog}
-          />
-          <footer>
-            Designed with curiosity &amp; built with passion · Rohit Rawat
-          </footer>
-        </>
+        isAuthenticated ? (
+          <>
+            <CourseTopicsPage
+              slug={route.slug}
+              onBackToPortfolio={navigateToPortfolio}
+              onOpenCourse={navigateToCourse}
+              onOpenBlog={navigateToBlog}
+            />
+            <footer>
+              Designed with curiosity &amp; built with passion · Rohit Rawat
+            </footer>
+          </>
+        ) : (
+          <AdminLoginPage onBackToPortfolio={navigateToPortfolio} />
+        )
       ) : route.kind === 'blog' ? (
-        <>
-          <BlogDetailPage
-            blogId={route.id}
-            onBackToPortfolio={navigateToPortfolio}
-            onOpenCourse={navigateToCourse}
-            onOpenBlog={navigateToBlog}
-          />
-          <footer>
-            Designed with curiosity &amp; built with passion · Rohit Rawat
-          </footer>
-        </>
+        isAuthenticated ? (
+          <>
+            <BlogDetailPage
+              blogId={route.id}
+              onBackToPortfolio={navigateToPortfolio}
+              onOpenCourse={navigateToCourse}
+              onOpenBlog={navigateToBlog}
+            />
+            <footer>
+              Designed with curiosity &amp; built with passion · Rohit Rawat
+            </footer>
+          </>
+        ) : (
+          <AdminLoginPage onBackToPortfolio={navigateToPortfolio} />
+        )
       ) : (
         <>
           <div className="meter" style={{ width: `${scrollProgress}%` }} />
@@ -272,10 +287,12 @@ export function App() {
             <About />
             <Skills />
             <Projects />
-            <Blogs
-              onOpenCourse={navigateToCourse}
-              onOpenBlog={navigateToBlog}
-            />
+            {isAuthenticated ? (
+              <Blogs
+                onOpenCourse={navigateToCourse}
+                onOpenBlog={navigateToBlog}
+              />
+            ) : null}
             <Experience />
             <Contact />
           </main>
